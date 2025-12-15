@@ -40,7 +40,7 @@ void Converter::pub_timer_callback(){
         {
             this->is_emergency_ = false;
             prior_listener->set_state(0.0, 0.0);
-            rclcpp::sleep_for(std::chrono::milliseconds(400));
+            rclcpp::sleep_for(std::chrono::milliseconds(200));
         }
         return;
     }

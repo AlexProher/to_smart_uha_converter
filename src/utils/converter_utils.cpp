@@ -84,7 +84,7 @@ void Converter::smooth_value_change(ProcessValue &pv, int inc = 1)
     }
 
     // If both the last set value and the request are very small, snap to zero
-    if (std::abs(pv.last_set_val) <= 2*pv.inc_val && pv.cur_request_val == 0.0) {
+    if (std::abs(pv.last_set_val) <= 2*inc*pv.inc_val && pv.cur_request_val == 0.0) {
         pv.last_set_val = 0.0;
         return;
     }
