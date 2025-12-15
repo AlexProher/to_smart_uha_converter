@@ -60,8 +60,8 @@ void Converter::publish_zeroes(){
 void Converter::emergency_stop(){
     velocity_process_.cur_request_val = 0.0;
     steering_process_.cur_request_val = 0.0;
-    this->smooth_value_change(this->velocity_process_, 1);
-    this->smooth_value_change(this->steering_process_, 1);
+    this->smooth_value_change(this->velocity_process_, 3);
+    this->smooth_value_change(this->steering_process_, 3);
 
     auto cur_ack_steering = to_smart_uha_converter::utils::calc_four_wheels_angles(this->steering_process_.last_set_val, this->wheel_base_, this->track_width_);
     auto cur_ack_traction = to_smart_uha_converter::utils::calc_four_wheels_speed(cur_ack_steering, this->steering_process_.last_set_val, this->velocity_process_.last_set_val);
