@@ -19,26 +19,30 @@ void Converter::pub_timer_callback(){
     
     Conditions cur_conditoins;
 
-    auto prior_handler = this->resolve_priority();
+    auto prior_listener = this->resolve_priority();
 
-    this->velocity_process_.cur_request_val = prior_handler->get_state().linear_velocity;
-    this->steering_process_.cur_request_val = prior_handler->get_state().ack_steering;
+    this->velocity_process_.cur_request_val = prior_listener->get_state().linear_velocity;
+    this->steering_process_.cur_request_val = prior_listener->get_state().ack_steering;
 
-    RCLCPP_INFO(this->get_logger(), "CUR_REQ speed step init - %f", this->steering_process_.cur_request_val);
+    RCLCPP_INFO(this->get_logger(), "CUR_REQ steer init - %f", this->steering_process_.cur_request_val);
 
-    cur_conditoins.allow_to_publish = prior_handler->get_state().release_breaks;
+    cur_conditoins.allow_to_publish = prior_listener->get_state().release_breaks;
 
     // check limits for requested values
 
+    RCLCPP_INFO(this->get_logger(), "CUR_REQ vel cur - %f", this->velocity_process_.cur_request_val);
+    RCLCPP_INFO(this->get_logger(), "CUR_REQ vel last_set - %f", this->velocity_process_.last_set_val);
     this->velocity_process_.cur_request_val = abs(this->velocity_process_.cur_request_val)<=this->max_lin_vel_ ? this->velocity_process_.cur_request_val : max_lin_vel_*copysign(1.0, this->velocity_process_.cur_request_val);
     this->steering_process_.cur_request_val = abs(this->steering_process_.cur_request_val)<=this->max_steer_angle_ ? this->steering_process_.cur_request_val : max_steer_angle_*copysign(1.0, this->steering_process_.cur_request_val);
-
-    // RCLCPP_INFO(this->get_logger(), "CUR_REQ speed step limited - %f", this->velocity_process_.cur_request_val);
+    
     // Check if the emergency breaking mode activated
     if (this->is_emergency_){
         this->emergency_stop();
         if (this->velocity_process_.last_set_val==0.0)
+        {
             this->is_emergency_ = false;
+            prior_listener->set_state(0.0, 0.0);
+        }
         return;
     }
     
@@ -49,6 +53,7 @@ void Converter::pub_timer_callback(){
         this->set_enable_steering_value();
         this->set_enable_traction_value();
         this->was_enabled_ = true;
+        this->is_emergency_ = false;
     }
     else
     {   if(this->was_enabled_)
@@ -67,7 +72,8 @@ void Converter::pub_timer_callback(){
     
     if (this->velocity_process_.cur_request_val == 0.0 && 
         this->steering_process_.cur_request_val == 0.0 && 
-        this->velocity_process_.last_set_val == 0.0)
+        this->velocity_process_.last_set_val == 0.0 && 
+        this->steering_process_.last_set_val == 0.0)
     {
         // If requested velocity and already setted velocity are zero
         // there is no reason to calculate anything and empty msgs can be sent

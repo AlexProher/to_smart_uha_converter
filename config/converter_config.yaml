@@ -4,7 +4,7 @@ converter_node:
     joy_acc_factor: 0.1
     twist_topic: "/key_teleop"
     max_lin_vel: 1.0      ## m/s
-    max_steer_angle: 1.5  ## rad
+    max_steer_angle: 0.7  ## rad
     steering_mode: 0      ## 0 - position, 1 - velocity
     traction_mode: 2      ## 0 - position, 1 - velocity, 2 - torque
     wheel_base: 1100      ## mm
